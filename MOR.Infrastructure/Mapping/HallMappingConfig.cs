@@ -9,11 +9,6 @@ public sealed class HallMappingConfig : IRegister
 {
     public void Register(TypeAdapterConfig config)
     {
-        config.NewConfig<HallExtraPrice, ExtraPriceDto>()
-            .Map(dest => dest.Id, src => src.Extra.Id)
-            .Map(dest => dest.Name, src => src.Extra.Name)
-            .Map(dest => dest.Price, src => src.Price);
-        
         config.NewConfig<Hall, HallDto>()
             .Map(dest => dest.Id, src => src.Id)
             .Map(dest => dest.Name, src => src.Name)

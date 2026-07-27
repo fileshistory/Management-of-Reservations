@@ -37,7 +37,7 @@ public class ExtraService : IExtraService
 
         if (extra == null)
         {
-            throw new BadRequestException("Service not found");
+            throw new ResourceNotFoundException("Service not found");
         }
 
         if (!string.IsNullOrEmpty(command.Name))
@@ -54,7 +54,7 @@ public class ExtraService : IExtraService
 
         if (extra == null)
         {
-            throw new BadRequestException("Service not found");
+            throw new ResourceNotFoundException("Service not found");
         }
         
         dbContext.Extras.Remove(extra);

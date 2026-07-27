@@ -31,7 +31,7 @@ public class BookingService : IBookingService
 
         if (hall == null)
         {
-            throw new BadRequestException("Hall not found");
+            throw new ResourceNotFoundException("Hall not found");
         }
         
         var booking = new BookingHall
@@ -46,25 +46,25 @@ public class BookingService : IBookingService
         
         dbContext.BookingHalls.Add(booking);
 
-        var services = hall
+        var extras = hall
             .HallsExtrasPrices
             .Where(s => s.HallId == command.HallId && command.ExtrasIds.Contains(s.ExtraId))
             .ToList();
 
-        if (services.Count != command.ExtrasIds.Count)
+        if (extras.Count != command.ExtrasIds.Count)
         {
-            throw new BadRequestException("Some services were not found");
+            throw new ResourceNotFoundException("Some services were not found");
         }
         
-        foreach (var hallServicePrice in services)
+        foreach (var hallExtraPrice in extras)
         {
-            var bookingService = new BookingExtra
+            var bookingExtra = new BookingExtra
             {
                 BookingHallId = booking.Id,
-                HallExtraPriceId = hallServicePrice.Id,
+                HallExtraPriceId = hallExtraPrice.Id,
             };
             
-            dbContext.BookingExtras.Add(bookingService);
+            dbContext.BookingExtras.Add(bookingExtra);
         }
         
         decimal totalPrice = await pricingService.CalculatePriceAsync(hall.Adapt<HallDto>(), command);
