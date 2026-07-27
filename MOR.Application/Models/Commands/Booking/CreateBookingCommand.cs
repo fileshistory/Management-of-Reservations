@@ -10,5 +10,5 @@ public record CreateBookingCommand
     
     public TimeOnly EndTime { get; set; }
     
-    public ICollection<Guid> ExtrasIds { get; set; } = [];
+    public ICollection<Guid> ServicesIds { get; set; } = [];
 }

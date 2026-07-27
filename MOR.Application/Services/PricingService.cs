@@ -34,7 +34,7 @@ public class PricingService : IPricingService
     {
         return await dbContext
             .HallExtraPrices
-            .Where(x => x.HallId == hall.Id && command.ExtrasIds.Contains(x.ExtraId))
+            .Where(x => x.HallId == hall.Id && command.ServicesIds.Contains(x.ExtraId))
             .Select(x => x.Price)
             .SumAsync();
     }

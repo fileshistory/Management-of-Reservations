@@ -14,7 +14,7 @@ public sealed class HallMappingConfig : IRegister
             .Map(dest => dest.Name, src => src.Name)
             .Map(dest => dest.Capacity, src => src.Capacity)
             .Map(dest => dest.HourPrice, src => src.HourPrice)
-            .Map(dest => dest.Extras, src => src.HallsExtrasPrices);
+            .Map(dest => dest.Services, src => src.HallsExtrasPrices);
 
         config.NewConfig<CreateHallCommand, Hall>()
             .Map(dest => dest.Name, src => src.Name)

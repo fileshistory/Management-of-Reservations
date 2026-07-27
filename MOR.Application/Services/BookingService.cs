@@ -48,10 +48,10 @@ public class BookingService : IBookingService
 
         var extras = hall
             .HallsExtrasPrices
-            .Where(s => s.HallId == command.HallId && command.ExtrasIds.Contains(s.ExtraId))
+            .Where(s => s.HallId == command.HallId && command.ServicesIds.Contains(s.ExtraId))
             .ToList();
 
-        if (extras.Count != command.ExtrasIds.Count)
+        if (extras.Count != command.ServicesIds.Count)
         {
             throw new ResourceNotFoundException("Some services were not found");
         }

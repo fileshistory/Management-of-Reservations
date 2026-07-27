@@ -12,5 +12,5 @@ public record GetHallsQuery
     
     public int? Capacity { get; set; }
     
-    public ICollection<Guid> Extras { get; set; } = [];
+    public ICollection<Guid> Services { get; set; } = [];
 }

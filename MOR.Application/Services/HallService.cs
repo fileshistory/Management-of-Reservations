@@ -33,7 +33,7 @@ public class HallService : IHallService
         
         dbContext.Halls.Add(hall);
         
-        await hallExtraSynchronizer.SynchronizeAsync(hall, command.Extras);
+        await hallExtraSynchronizer.SynchronizeAsync(hall, command.Services);
         await dbContext.SaveChangesAsync();
         
         return hall.Id;
@@ -50,9 +50,9 @@ public class HallService : IHallService
         
         hall.Update(command.Name, command.Capacity, command.HourPrice);
 
-        if (command.Extras != null)
+        if (command.Services != null)
         {
-            await hallExtraSynchronizer.SynchronizeAsync(hall, command.Extras);
+            await hallExtraSynchronizer.SynchronizeAsync(hall, command.Services);
         }
         
         await dbContext.SaveChangesAsync();

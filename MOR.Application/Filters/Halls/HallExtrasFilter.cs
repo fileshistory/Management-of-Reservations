@@ -8,10 +8,10 @@ public sealed class HallExtrasFilter : IHallFilter
 {
     public void Apply(ref IQueryable<Hall> query, GetHallsQuery request)
     {
-        if (request.Extras.Any())
+        if (request.Services.Any())
         {
             query = query.Where(h => 
-                h.HallsExtrasPrices.Any(hallExtraPrice => request.Extras.Contains(hallExtraPrice.ExtraId))
+                h.HallsExtrasPrices.Any(hallExtraPrice => request.Services.Contains(hallExtraPrice.ExtraId))
             );
         }
     }
