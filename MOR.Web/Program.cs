@@ -1,4 +1,5 @@
 using System.Text;
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,7 @@ using Microsoft.OpenApi;
 using MOR.Infrastructure.Data;
 using MOR.Infrastructure.Identity;
 using MOR.Infrastructure.Identity.Models;
+using MOR.Web.Filters;
 using MOR.Web.Middlewares;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,7 +23,6 @@ builder.Services
     .AddIdentity<ApplicationUser, ApplicationRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
-
 
 builder.Services.AddAuthentication(options =>
     {
@@ -43,7 +44,14 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<IdentityService>();
 
-builder.Services.AddControllers();
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+builder.Services.AddScoped<ValidationFilter>();
+
+builder.Services.AddControllers(options =>
+{
+    options.Filters.AddService<ValidationFilter>();
+});
+
 builder.Services.AddOpenApi();
 
 builder.Services.AddSwaggerGen(options =>
