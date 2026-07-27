@@ -6,15 +6,15 @@ namespace MOR.Application.Interfaces;
 
 public interface IHallService
 {
-    Task<Guid> CreateHallAsync(CreateHallCommand command);
+    Task<Guid> CreateHallAsync(CreateHallCommand command, CancellationToken cancellationToken);
 
-    Task UpdateHallAsync(UpdateHallCommand command);
+    Task UpdateHallAsync(UpdateHallCommand command, CancellationToken cancellationToken);
 
-    Task DeleteHallAsync(Guid id);
+    Task DeleteHallAsync(Guid id, CancellationToken cancellationToken);
 
-    Task<HallDto?> FindHallAsync(Guid id);
+    Task<HallDto?> FindHallAsync(Guid id, CancellationToken cancellationToken);
 
-    Task<IEnumerable<HallDto>> GetHallsAsync(GetHallsQuery query);
+    Task<IEnumerable<HallDto>> GetHallsAsync(GetHallsQuery query, CancellationToken cancellationToken);
 
-    Task<IEnumerable<ExtraPriceDto>> GetHallExtrasAsync(Guid hallId);
+    Task<IEnumerable<ExtraPriceDto>> GetHallExtrasAsync(Guid hallId, CancellationToken cancellationToken);
 }

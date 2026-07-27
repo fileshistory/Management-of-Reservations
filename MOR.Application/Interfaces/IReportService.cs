@@ -5,7 +5,7 @@ namespace MOR.Application.Interfaces;
 
 public interface IReportService
 {
-    Task<BookingSummaryReportResponse> GetBookingSummaryAsync(ReportQuery query);
+    Task<BookingSummaryReportResponse> GetBookingSummaryAsync(ReportQuery query, CancellationToken cancellationToken);
 
-    Task<IReadOnlyCollection<HallReportResponse>> GetHallsAsync(ReportQuery query);
+    Task<IReadOnlyCollection<HallReportResponse>> GetHallsAsync(ReportQuery query, CancellationToken cancellationToken);
 }

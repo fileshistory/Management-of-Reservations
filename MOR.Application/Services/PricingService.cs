@@ -16,7 +16,7 @@ public class PricingService : IPricingService
         this.dbContext = dbContext;
     }
     
-    public async Task<decimal> CalculatePriceAsync(HallDto hall, CreateBookingCommand command)
+    public async Task<decimal> CalculatePriceAsync(HallDto hall, CreateBookingCommand command, CancellationToken cancellationToken)
     {
         decimal pricePerMin = hall.HourPrice / TimeSpan.MinutesPerHour;
         
@@ -24,28 +24,29 @@ public class PricingService : IPricingService
         
         decimal totalPrice = (decimal)duration.TotalMinutes * pricePerMin;
         
-        totalPrice += await CalculateRateRulesAsync(hall, command);
-        totalPrice += await CalcServicesPriceAsync(hall, command);
+        totalPrice += await CalculateRateRulesAsync(hall, command, cancellationToken);
+        totalPrice += await CalcServicesPriceAsync(hall, command, cancellationToken);
         
         return totalPrice;
     }
 
-    private async Task<decimal> CalcServicesPriceAsync(HallDto hall, CreateBookingCommand command)
+    private async Task<decimal> CalcServicesPriceAsync(HallDto hall, CreateBookingCommand command, CancellationToken cancellationToken)
     {
         return await dbContext
             .HallExtraPrices
             .Where(x => x.HallId == hall.Id && command.ServicesIds.Contains(x.ExtraId))
             .Select(x => x.Price)
-            .SumAsync();
+            .SumAsync(cancellationToken);
     }
     
     private async Task<decimal> CalculateRateRulesAsync(
         HallDto hall,
-        CreateBookingCommand command)
+        CreateBookingCommand command,
+        CancellationToken cancellationToken)
     {
         decimal price = 0;
         
-        foreach (var rateRule in await dbContext.RateRules.ToListAsync())
+        foreach (var rateRule in await dbContext.RateRules.ToListAsync(cancellationToken))
         {
             price += CalcRateRulePrice(hall, command, rateRule.StartTime, rateRule.EndTime, rateRule.Multiplier);    
         }

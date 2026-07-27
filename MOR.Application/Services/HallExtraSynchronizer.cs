@@ -16,7 +16,7 @@ public class HallExtraSynchronizer : IHallExtraSynchronizer
         this.dbContext = dbContext;
     }
 
-    public async Task SynchronizeAsync(Hall hall, ICollection<ExtraPriceDto> requestedExtras)
+    public async Task SynchronizeAsync(Hall hall, ICollection<ExtraPriceDto> requestedExtras, CancellationToken cancellationToken)
     {
         requestedExtras ??= [];
 
@@ -24,19 +24,19 @@ public class HallExtraSynchronizer : IHallExtraSynchronizer
             .Select(x => x.Id)
             .ToHashSet();
 
-        await EnsureExtrasExistAsync(requestedIds);
-        await LoadHallExtrasAsync(hall);
+        await EnsureExtrasExistAsync(requestedIds, cancellationToken);
+        await LoadHallExtrasAsync(hall, cancellationToken);
 
         RemoveDeletedExtras(hall, requestedIds);
         AddOrUpdateExtras(hall, requestedExtras);
     }
 
-    private async Task EnsureExtrasExistAsync(ICollection<Guid> requestedIds)
+    private async Task EnsureExtrasExistAsync(ICollection<Guid> requestedIds, CancellationToken cancellationToken)
     {
         var existingIds = await dbContext.Extras
             .Where(x => requestedIds.Contains(x.Id))
             .Select(x => x.Id)
-            .ToHashSetAsync();
+            .ToHashSetAsync(cancellationToken);
 
         var missingIds = requestedIds.Except(existingIds).ToArray();
 
@@ -46,11 +46,11 @@ public class HallExtraSynchronizer : IHallExtraSynchronizer
         }
     }
 
-    private async Task LoadHallExtrasAsync(Hall hall)
+    private async Task LoadHallExtrasAsync(Hall hall, CancellationToken cancellationToken)
     {
         await dbContext.Entry(hall)
             .Collection(h => h.HallsExtrasPrices)
-            .LoadAsync();
+            .LoadAsync(cancellationToken);
     }
 
     private static void RemoveDeletedExtras(

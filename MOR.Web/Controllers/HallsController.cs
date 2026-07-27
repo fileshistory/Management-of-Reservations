@@ -25,9 +25,9 @@ public class HallsController : ControllerBase
     /// <returns>The identifier of the created hall.</returns>
     [HttpPost]
     [Authorize(Roles = DomainSettings.Roles.Admin)]
-    public async Task<ActionResult<Guid>> Create([FromBody] CreateHallCommand command)
+    public async Task<ActionResult<Guid>> Create([FromBody] CreateHallCommand command, CancellationToken cancellationToken)
     {
-        return Ok(await hallService.CreateHallAsync(command));
+        return Ok(await hallService.CreateHallAsync(command, cancellationToken));
     }
 
     /// <summary>
@@ -35,9 +35,9 @@ public class HallsController : ControllerBase
     /// </summary>
     [HttpPut]
     [Authorize(Roles = DomainSettings.Roles.Admin)]
-    public async Task<IActionResult> Update([FromBody] UpdateHallCommand command)
+    public async Task<IActionResult> Update([FromBody] UpdateHallCommand command, CancellationToken cancellationToken)
     {
-        await hallService.UpdateHallAsync(command);
+        await hallService.UpdateHallAsync(command, cancellationToken);
         return Ok();
     }
 
@@ -47,9 +47,9 @@ public class HallsController : ControllerBase
     /// <param name="id">The unique identifier of the hall to delete.</param>
     [HttpDelete("{id}")]
     [Authorize(Roles = DomainSettings.Roles.Admin)]
-    public async Task<IActionResult> Delete(Guid id)
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        await hallService.DeleteHallAsync(id);
+        await hallService.DeleteHallAsync(id, cancellationToken);
         return Ok();
     }
 
@@ -62,9 +62,9 @@ public class HallsController : ControllerBase
     /// </param>
     /// <returns>A collection of halls matching the specified criteria.</returns>
     [HttpGet]
-    public async Task<ActionResult<ICollection<HallDto>>> Get([FromQuery] GetHallsQuery query)
+    public async Task<ActionResult<ICollection<HallDto>>> Get([FromQuery] GetHallsQuery query, CancellationToken cancellationToken)
     {
-        return Ok(await hallService.GetHallsAsync(query));
+        return Ok(await hallService.GetHallsAsync(query, cancellationToken));
     }
 
     /// <summary>
@@ -73,9 +73,9 @@ public class HallsController : ControllerBase
     /// <param name="id">The unique identifier of the hall.</param>
     /// <returns>The requested hall.</returns>
     [HttpGet("{id}")]
-    public async Task<ActionResult<HallDto>> Get(Guid id)
+    public async Task<ActionResult<HallDto>> Get(Guid id, CancellationToken cancellationToken)
     {
-        var hall = await hallService.FindHallAsync(id);
+        var hall = await hallService.FindHallAsync(id, cancellationToken);
 
         if (hall == null)
         {
@@ -91,8 +91,8 @@ public class HallsController : ControllerBase
     /// <param name="hallId">The unique identifier of the hall.</param>
     /// <returns>A collection of extra services available for the hall.</returns>
     [HttpGet("{hallId}/services")]
-    public async Task<ActionResult<ICollection<ExtraDto>>> GetExtras(Guid hallId)
+    public async Task<ActionResult<ICollection<ExtraDto>>> GetExtras(Guid hallId, CancellationToken cancellationToken)
     {
-        return Ok(await hallService.GetHallExtrasAsync(hallId));
+        return Ok(await hallService.GetHallExtrasAsync(hallId, cancellationToken));
     }
 }

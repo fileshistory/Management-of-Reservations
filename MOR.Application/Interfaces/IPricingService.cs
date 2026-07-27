@@ -5,5 +5,5 @@ namespace MOR.Application.Interfaces;
 
 public interface IPricingService
 {
-    Task<decimal> CalculatePriceAsync(HallDto hall, CreateBookingCommand command);
+    Task<decimal> CalculatePriceAsync(HallDto hall, CreateBookingCommand command, CancellationToken cancellationToken);
 }

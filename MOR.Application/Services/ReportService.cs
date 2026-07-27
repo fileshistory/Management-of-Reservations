@@ -9,9 +9,9 @@ namespace MOR.Application.Services;
 
 public class ReportService(IApplicationDbContext dbContext) : IReportService
 {
-    public async Task<BookingSummaryReportResponse> GetBookingSummaryAsync(ReportQuery query)
+    public async Task<BookingSummaryReportResponse> GetBookingSummaryAsync(ReportQuery query, CancellationToken cancellationToken)
     {
-        var bookings = await GetBookingsAsync(query);
+        var bookings = await GetBookingsAsync(query, cancellationToken);
         var totalRevenue = bookings.Sum(x => x.TotalPrice);
 
         return new BookingSummaryReportResponse
@@ -25,14 +25,14 @@ public class ReportService(IApplicationDbContext dbContext) : IReportService
         };
     }
 
-    public async Task<IReadOnlyCollection<HallReportResponse>> GetHallsAsync(ReportQuery query)
+    public async Task<IReadOnlyCollection<HallReportResponse>> GetHallsAsync(ReportQuery query, CancellationToken cancellationToken)
     {
         var halls = await dbContext.Halls
             .AsNoTracking()
             .Select(x => new { x.Id, Name = x.Name ?? string.Empty })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
-        var bookingsByHall = (await GetBookingsAsync(query))
+        var bookingsByHall = (await GetBookingsAsync(query, cancellationToken))
             .GroupBy(x => x.HallId)
             .ToDictionary(x => x.Key, x => x.ToList());
 
@@ -57,7 +57,7 @@ public class ReportService(IApplicationDbContext dbContext) : IReportService
             .ToList();
     }
 
-    private Task<List<BookingReportItem>> GetBookingsAsync(ReportQuery query) =>
+    private Task<List<BookingReportItem>> GetBookingsAsync(ReportQuery query, CancellationToken cancellationToken) =>
         dbContext.BookingHalls
             .AsNoTracking()
             .Where(x => x.Date >= query.From && x.Date <= query.To)
@@ -66,5 +66,5 @@ public class ReportService(IApplicationDbContext dbContext) : IReportService
                 x.StartTime,
                 x.EndTime,
                 x.TotalPrice))
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 }

@@ -12,5 +12,5 @@ namespace MOR.Application.Interfaces;
 /// </summary>
 public interface IHallExtraSynchronizer
 {
-    public Task SynchronizeAsync(Hall hall, ICollection<ExtraPriceDto> requestedExtras);
+    public Task SynchronizeAsync(Hall hall, ICollection<ExtraPriceDto> requestedExtras, CancellationToken cancellationToken);
 }

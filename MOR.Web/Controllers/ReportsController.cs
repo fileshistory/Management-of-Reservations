@@ -28,9 +28,9 @@ public class ReportController : ControllerBase
     /// <returns>A summary report containing booking statistics.</returns>
     [HttpGet("summary")]
     [Authorize(Roles = DomainSettings.Roles.Admin)]
-    public async Task<ActionResult<BookingSummaryReportResponse>> GetSummary([FromQuery] ReportQuery query)
+    public async Task<ActionResult<BookingSummaryReportResponse>> GetSummary([FromQuery] ReportQuery query, CancellationToken cancellationToken)
     {
-        return Ok(await reportService.GetBookingSummaryAsync(query));
+        return Ok(await reportService.GetBookingSummaryAsync(query, cancellationToken));
     }
 
     /// <summary>
@@ -43,8 +43,8 @@ public class ReportController : ControllerBase
     /// <returns>A collection of hall reports.</returns>
     [HttpGet("halls")]
     [Authorize(Roles = DomainSettings.Roles.Admin)]
-    public async Task<ActionResult<IReadOnlyCollection<HallReportResponse>>> GetHalls([FromQuery] ReportQuery query)
+    public async Task<ActionResult<IReadOnlyCollection<HallReportResponse>>> GetHalls([FromQuery] ReportQuery query, CancellationToken cancellationToken)
     {
-        return Ok(await reportService.GetHallsAsync(query));
+        return Ok(await reportService.GetHallsAsync(query, cancellationToken));
     }
 }

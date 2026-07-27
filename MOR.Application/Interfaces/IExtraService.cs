@@ -5,8 +5,8 @@ namespace MOR.Application.Interfaces;
 
 public interface IExtraService
 {
-    Task<Guid> Create(CreateExtraCommand command);
-    Task Update(UpdateExtraCommand command);
-    Task Delete(Guid id);
-    Task<ICollection<ExtraDto>> GetExtrasAsync();
+    Task<Guid> Create(CreateExtraCommand command, CancellationToken cancellationToken);
+    Task Update(UpdateExtraCommand command, CancellationToken cancellationToken);
+    Task Delete(Guid id, CancellationToken cancellationToken);
+    Task<ICollection<ExtraDto>> GetExtrasAsync(CancellationToken cancellationToken);
 }

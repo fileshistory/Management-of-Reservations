@@ -21,9 +21,9 @@ public class BookingService : IBookingService
         this.pricingService = pricingService;
     }
     
-    public async Task<BookingResponse> CreateBookingAsync(Guid userId, CreateBookingCommand command)
+    public async Task<BookingResponse> CreateBookingAsync(Guid userId, CreateBookingCommand command, CancellationToken cancellationToken)
     {
-        var hall = await GetHallOrThrow(command);
+        var hall = await GetHallOrThrow(command, cancellationToken);
         
         var booking = new BookingHall
         {
@@ -58,10 +58,10 @@ public class BookingService : IBookingService
             dbContext.BookingExtras.Add(bookingExtra);
         }
         
-        decimal totalPrice = await pricingService.CalculatePriceAsync(hall.Adapt<HallDto>(), command);
+        decimal totalPrice = await pricingService.CalculatePriceAsync(hall.Adapt<HallDto>(), command, cancellationToken);
         booking.TotalPrice = totalPrice;
 
-        await dbContext.SaveChangesAsync();
+        await dbContext.SaveChangesAsync(cancellationToken);
 
         return new BookingResponse
         {
@@ -69,13 +69,13 @@ public class BookingService : IBookingService
         };
     }
     
-    private async Task<Hall> GetHallOrThrow(CreateBookingCommand command)
+    private async Task<Hall> GetHallOrThrow(CreateBookingCommand command, CancellationToken cancellationToken)
     {
-        bool canBook = dbContext.BookingHalls.Any(booking =>
+        bool canBook = await dbContext.BookingHalls.AnyAsync(booking =>
             booking.HallId == command.HallId &&
             booking.StartTime < command.EndTime &&
             booking.EndTime > command.StartTime
-        );
+        , cancellationToken);
         
         if (!canBook)
         {
@@ -86,7 +86,7 @@ public class BookingService : IBookingService
             .Halls
             .Include(h => h.HallsExtrasPrices)
             .ThenInclude(hallExtraPrice => hallExtraPrice.Extra)
-            .FirstOrDefaultAsync(h => h.Id == command.HallId);
+            .FirstOrDefaultAsync(h => h.Id == command.HallId, cancellationToken);
         
         if (hall == null)
         {

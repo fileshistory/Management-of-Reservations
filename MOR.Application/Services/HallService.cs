@@ -27,21 +27,21 @@ public class HallService : IHallService
         this.hallExtraSynchronizer = hallExtraSynchronizer;
     }
 
-    public async Task<Guid> CreateHallAsync(CreateHallCommand command)
+    public async Task<Guid> CreateHallAsync(CreateHallCommand command, CancellationToken cancellationToken)
     {
         var hall = command.Adapt<Hall>();
         
         dbContext.Halls.Add(hall);
         
-        await hallExtraSynchronizer.SynchronizeAsync(hall, command.Services);
-        await dbContext.SaveChangesAsync();
+        await hallExtraSynchronizer.SynchronizeAsync(hall, command.Services, cancellationToken);
+        await dbContext.SaveChangesAsync(cancellationToken);
         
         return hall.Id;
     }
 
-    public async Task UpdateHallAsync(UpdateHallCommand command)
+    public async Task UpdateHallAsync(UpdateHallCommand command, CancellationToken cancellationToken)
     {
-        var hall = await dbContext.Halls.FindAsync(command.Id);
+        var hall = await dbContext.Halls.FirstOrDefaultAsync(h => h.Id == command.Id, cancellationToken);
 
         if (hall == null)
         {
@@ -52,15 +52,15 @@ public class HallService : IHallService
 
         if (command.Services != null)
         {
-            await hallExtraSynchronizer.SynchronizeAsync(hall, command.Services);
+            await hallExtraSynchronizer.SynchronizeAsync(hall, command.Services, cancellationToken);
         }
         
-        await dbContext.SaveChangesAsync();
+        await dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeleteHallAsync(Guid id)
+    public async Task DeleteHallAsync(Guid id, CancellationToken cancellationToken)
     {
-        var hall = await dbContext.Halls.FindAsync(id);
+        var hall = await dbContext.Halls.FirstOrDefaultAsync(h => h.Id == id, cancellationToken);
 
         if (hall == null)
         {
@@ -68,20 +68,20 @@ public class HallService : IHallService
         }
 
         dbContext.Halls.Remove(hall);
-        await dbContext.SaveChangesAsync();
+        await dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<HallDto?> FindHallAsync(Guid id)
+    public async Task<HallDto?> FindHallAsync(Guid id, CancellationToken cancellationToken)
     {
         return await dbContext
             .Halls
             .AsNoTracking()
             .Where(h => h.Id == id)
             .ProjectToType<HallDto>()
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(cancellationToken);
     }
     
-    public async Task<IEnumerable<HallDto>> GetHallsAsync(GetHallsQuery query)
+    public async Task<IEnumerable<HallDto>> GetHallsAsync(GetHallsQuery query, CancellationToken cancellationToken)
     {
         var halls = dbContext.Halls.AsNoTracking();
 
@@ -90,15 +90,15 @@ public class HallService : IHallService
             filter.Apply(ref halls, query);
         }
         
-        return await halls.ProjectToType<HallDto>().ToListAsync();
+        return await halls.ProjectToType<HallDto>().ToListAsync(cancellationToken);
     }
 
-    public async Task<IEnumerable<ExtraPriceDto>> GetHallExtrasAsync(Guid hallId)
+    public async Task<IEnumerable<ExtraPriceDto>> GetHallExtrasAsync(Guid hallId, CancellationToken cancellationToken)
     {
         return await dbContext
             .HallExtraPrices.Where(s => s.HallId == hallId)
             .Include(s => s.Extra)
             .ProjectToType<ExtraPriceDto>()
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 }

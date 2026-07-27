@@ -28,9 +28,9 @@ public class BookingController : ControllerBase
     /// <returns>The created booking information.</returns>
     [HttpPost]
     [Authorize(Roles = DomainSettings.Roles.User)]
-    public async Task<ActionResult<BookingResponse>> Create([FromBody] CreateBookingCommand command)
+    public async Task<ActionResult<BookingResponse>> Create([FromBody] CreateBookingCommand command, CancellationToken cancellationToken)
     {
-        return Ok(await bookingService.CreateBookingAsync(UserId, command));
+        return Ok(await bookingService.CreateBookingAsync(UserId, command, cancellationToken));
     }
 
     /// <summary>

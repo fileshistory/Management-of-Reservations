@@ -18,7 +18,7 @@ public class ExtraService : IExtraService
         this.dbContext = dbContext;
     }
 
-    public async Task<Guid> Create(CreateExtraCommand command)
+    public async Task<Guid> Create(CreateExtraCommand command, CancellationToken cancellationToken)
     {
         var extra = new Extra
         {
@@ -26,14 +26,14 @@ public class ExtraService : IExtraService
         };
         
         dbContext.Extras.Add(extra);
-        await dbContext.SaveChangesAsync();
+        await dbContext.SaveChangesAsync(cancellationToken);
         
         return extra.Id;
     }
 
-    public async Task Update(UpdateExtraCommand command)
+    public async Task Update(UpdateExtraCommand command, CancellationToken cancellationToken)
     {
-        var extra = await dbContext.Extras.FindAsync(command.Id);
+        var extra = await dbContext.Extras.FirstOrDefaultAsync(e => e.Id == command.Id, cancellationToken);
 
         if (extra == null)
         {
@@ -45,12 +45,12 @@ public class ExtraService : IExtraService
             extra.Name = command.Name;
         }
         
-        await dbContext.SaveChangesAsync();
+        await dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task Delete(Guid id)
+    public async Task Delete(Guid id, CancellationToken cancellationToken)
     {
-        var extra = await dbContext.Extras.FindAsync(id);
+        var extra = await dbContext.Extras.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 
         if (extra == null)
         {
@@ -58,11 +58,11 @@ public class ExtraService : IExtraService
         }
         
         dbContext.Extras.Remove(extra);
-        await dbContext.SaveChangesAsync();
+        await dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<ICollection<ExtraDto>> GetExtrasAsync()
+    public async Task<ICollection<ExtraDto>> GetExtrasAsync(CancellationToken cancellationToken)
     {
-        return await dbContext.Extras.ProjectToType<ExtraDto>().ToListAsync();
+        return await dbContext.Extras.ProjectToType<ExtraDto>().ToListAsync(cancellationToken);
     }
 }
