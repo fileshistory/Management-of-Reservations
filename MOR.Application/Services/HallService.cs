@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using MOR.Application.Filters.Halls.Interfaces;
 using MOR.Application.Interfaces;
 using MOR.Application.Interfaces.Data;
 using MOR.Application.Models.Commands.Hall;
@@ -13,10 +14,12 @@ namespace MOR.Application.Services;
 public class HallService : IHallService
 {
     private readonly IApplicationDbContext dbContext;
+    private readonly IEnumerable<IHallFilter> hallFilters;
 
-    public HallService(IApplicationDbContext dbContext)
+    public HallService(IApplicationDbContext dbContext, IEnumerable<IHallFilter> hallFilters)
     {
         this.dbContext = dbContext;
+        this.hallFilters = hallFilters;
     }
 
     public async Task<Guid> CreateHallAsync(CreateHallCommand command)
@@ -147,6 +150,12 @@ public class HallService : IHallService
     public async Task<IEnumerable<HallDto>> GetHallsAsync(GetHallsQuery query)
     {
         var halls = dbContext.Halls.AsNoTracking();
+
+        foreach (var filter in hallFilters)
+        {
+            filter.Apply(ref halls, query);
+        }
+        
         return await halls.Select(mapHallToHallDto).ToListAsync();
     }
 

@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using MOR.Application.Filters.Halls;
+using MOR.Application.Filters.Halls.Interfaces;
 using MOR.Application.Interfaces;
 using MOR.Application.Interfaces.Data;
 using MOR.Application.Services;
@@ -44,6 +46,11 @@ builder.Services.AddAuthentication(options =>
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration.GetSection("Jwt:Secret").Value))
         };
     });
+
+builder.Services.AddScoped<IHallFilter, HallCapacityFilter>();
+builder.Services.AddScoped<IHallFilter, HallPageFilter>();
+builder.Services.AddScoped<IHallFilter, HallDateTimeRangeFilter>();
+builder.Services.AddScoped<IHallFilter, HallExtrasFilter>();
 
 builder.Services.AddScoped<IHallService, HallService>();
 builder.Services.AddScoped<IPricingService, PricingService>();
