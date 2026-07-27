@@ -18,13 +18,23 @@ public class BookingController : ControllerBase
     {
         this.bookingService = bookingService;
     }
-    
+
+    /// <summary>
+    /// Creates a new booking for a hall.
+    ///
+    /// The booking is created for the currently authenticated user.
+    /// </summary>
+    /// <param name="command">The data required to create a booking.</param>
+    /// <returns>The created booking information.</returns>
     [HttpPost]
     [Authorize(Roles = DomainSettings.Roles.User)]
     public async Task<ActionResult<BookingResponse>> Create([FromBody] CreateBookingCommand command)
     {
         return Ok(await bookingService.CreateBookingAsync(UserId, command));
     }
-    
+
+    /// <summary>
+    /// Gets the identifier of the currently authenticated user.
+    /// </summary>
     private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 }
