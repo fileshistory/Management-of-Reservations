@@ -10,5 +10,33 @@ public class Hall
     public ICollection<HallExtraPrice> HallsExtrasPrices { get; set; } = [];
     
     public ICollection<BookingHall> Bookings { get; set; } = [];
+    
+    public void SetExtraPrice(Guid extraId, decimal price)
+    {
+        var extra = HallsExtrasPrices.FirstOrDefault(x => x.ExtraId == extraId);
+
+        if (extra == null)
+        {
+            HallsExtrasPrices.Add(new HallExtraPrice
+            {
+                ExtraId = extraId,
+                Price = price
+            });
+
+            return;
+        }
+
+        extra.Price = price;
+    }
+    
+    public void RemoveExtra(Guid extraId)
+    {
+        var extra = HallsExtrasPrices.FirstOrDefault(x => x.ExtraId == extraId);
+
+        if (extra != null)
+        {
+            HallsExtrasPrices.Remove(extra);
+        }
+    }
 }
 

@@ -5,6 +5,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using MOR.Application.Interfaces;
+using MOR.Application.Interfaces.Data;
+using MOR.Application.Services;
+using MOR.Infrastructure;
 using MOR.Infrastructure.Data;
 using MOR.Infrastructure.Identity;
 using MOR.Infrastructure.Identity.Models;
@@ -14,7 +18,7 @@ using MOR.Web.Middlewares;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
+builder.Services.AddDbContext<IApplicationDbContext, ApplicationDbContext>(options =>
 {
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default"));
 });
@@ -40,6 +44,8 @@ builder.Services.AddAuthentication(options =>
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration.GetSection("Jwt:Secret").Value))
         };
     });
+
+builder.Services.AddScoped<IHallService, HallService>();
 
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<IdentityService>();
@@ -73,6 +79,15 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
+
+    var seed = new Seed(context, roleManager);
+    await seed.SeedAsync();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
