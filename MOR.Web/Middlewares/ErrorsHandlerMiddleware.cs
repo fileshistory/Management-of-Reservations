@@ -24,6 +24,8 @@ public class ErrorsHandlerMiddleware
             HttpResponse response = context.Response;
             response.ContentType = "application/json";
 
+            Console.WriteLine(exception);
+            
             string? message = null;
 
             switch (exception)

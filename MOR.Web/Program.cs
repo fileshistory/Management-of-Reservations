@@ -57,6 +57,7 @@ builder.Services.AddScoped<IExtraService, ExtraService>();
 builder.Services.AddScoped<IHallExtraSynchronizer, HallExtraSynchronizer>();
 builder.Services.AddScoped<IPricingService, PricingService>();
 builder.Services.AddScoped<IBookingService, BookingService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<IdentityService>();
