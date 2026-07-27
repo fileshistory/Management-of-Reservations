@@ -72,7 +72,7 @@ public class BookingService : IBookingService
             Name = hall.Name,
             Capacity = hall.Capacity,
             HourPrice = hall.HourPrice,
-            Extras = hall.HallsExtrasPrices.Select(hsp => new ExtraDto
+            Extras = hall.HallsExtrasPrices.Select(hsp => new ExtraPriceDto
             {
                 Id = hsp.Extra.Id,
                 Name = hsp.Extra.Name,

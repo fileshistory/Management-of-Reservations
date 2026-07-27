@@ -16,5 +16,5 @@ public interface IHallService
 
     Task<IEnumerable<HallDto>> GetHallsAsync(GetHallsQuery query);
 
-    Task<IEnumerable<ExtraDto>> GetHallExtrasAsync(Guid hallId);
+    Task<IEnumerable<ExtraPriceDto>> GetHallExtrasAsync(Guid hallId);
 }

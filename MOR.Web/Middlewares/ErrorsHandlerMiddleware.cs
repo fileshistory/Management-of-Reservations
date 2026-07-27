@@ -32,6 +32,10 @@ public class ErrorsHandlerMiddleware
                     response.StatusCode = (int)HttpStatusCode.BadRequest;
                     message = ex.Message;
                     break;
+                case ResourceNotFoundException ex:
+                    response.StatusCode = (int)HttpStatusCode.NotFound;
+                    message = "Requested resource not found";
+                    break;
                 default:
                     response.StatusCode = (int)HttpStatusCode.InternalServerError;
                     break;

@@ -7,5 +7,5 @@ public record CreateHallCommand
     public string? Name { get; set; }
     public int Capacity { get; set; }
     public decimal HourPrice { get; set; }
-    public ICollection<HallExtraPriceDto> Extras { get; set; } = [];
+    public ICollection<ExtraPriceDto> Extras { get; set; } = [];
 }

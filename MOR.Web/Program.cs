@@ -53,6 +53,7 @@ builder.Services.AddScoped<IHallFilter, HallDateTimeRangeFilter>();
 builder.Services.AddScoped<IHallFilter, HallExtrasFilter>();
 
 builder.Services.AddScoped<IHallService, HallService>();
+builder.Services.AddScoped<IExtraService, ExtraService>();
 builder.Services.AddScoped<IPricingService, PricingService>();
 builder.Services.AddScoped<IBookingService, BookingService>();
 

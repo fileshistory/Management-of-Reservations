@@ -6,5 +6,5 @@ public record HallDto
     public string? Name { get; set; }
     public int Capacity { get; set; }
     public decimal HourPrice { get; set; }
-    public IEnumerable<ExtraDto> Extras { get; set; } = [];
+    public IEnumerable<ExtraPriceDto> Extras { get; set; } = [];
 }

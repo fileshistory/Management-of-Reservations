@@ -159,12 +159,12 @@ public class HallService : IHallService
         return await halls.Select(mapHallToHallDto).ToListAsync();
     }
 
-    public async Task<IEnumerable<ExtraDto>> GetHallExtrasAsync(Guid hallId)
+    public async Task<IEnumerable<ExtraPriceDto>> GetHallExtrasAsync(Guid hallId)
     {
         return await dbContext
             .HallExtraPrices.Where(s => s.HallId == hallId)
             .Include(s => s.Extra)
-            .Select(hsp => new ExtraDto
+            .Select(hsp => new ExtraPriceDto
             {
                 Id = hsp.Extra.Id,
                 Name = hsp.Extra.Name,
@@ -180,7 +180,7 @@ public class HallService : IHallService
             Name = hall.Name,
             Capacity = hall.Capacity,
             HourPrice = hall.HourPrice,
-            Extras = hall.HallsExtrasPrices.Select(hallExtraPrice => new ExtraDto
+            Extras = hall.HallsExtrasPrices.Select(hallExtraPrice => new ExtraPriceDto
             {
                 Id = hallExtraPrice.Extra.Id,
                 Name = hallExtraPrice.Extra.Name,
