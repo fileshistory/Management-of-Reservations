@@ -47,21 +47,65 @@ The solution follows a layered architecture so that business rules do not depend
 
 ## Data model
 
-```text
-ApplicationUser 1 ── * BookingHall * ── 1 Hall
-                           |
-                           *
-                           |
-                           1
-                      BookingExtra
-                           |
-                           1
-                    HallExtraPrice * ── 1 Extra
+```mermaid
+erDiagram
+    APPLICATION_USER {
+        uuid Id PK
+        string Email
+        string UserName
+    }
 
-RateRule — an independent rule that adjusts price by time of day
+    HALL {
+        uuid Id PK
+        string Name
+        int Capacity
+        decimal HourPrice
+    }
+
+    EXTRA {
+        uuid Id PK
+        string Name
+    }
+
+    HALL_EXTRA_PRICE {
+        uuid Id PK
+        uuid HallId FK
+        uuid ExtraId FK
+        decimal Price
+    }
+
+    BOOKING_HALL {
+        uuid Id PK
+        uuid UserId FK
+        uuid HallId FK
+        date Date
+        time StartTime
+        time EndTime
+        decimal TotalPrice
+    }
+
+    BOOKING_EXTRA {
+        uuid BookingHallId FK
+        uuid HallExtraPriceId FK
+    }
+
+    RATE_RULE {
+        uuid Id PK
+        string Name
+        time StartTime
+        time EndTime
+        decimal Multiplier
+    }
+
+    APPLICATION_USER ||--o{ BOOKING_HALL : creates
+    HALL ||--o{ BOOKING_HALL : reserved_for
+
+    HALL ||--o{ HALL_EXTRA_PRICE : offers
+    EXTRA ||--o{ HALL_EXTRA_PRICE : configured_as
+
+    BOOKING_HALL ||--o{ BOOKING_EXTRA : includes
+    HALL_EXTRA_PRICE ||--o{ BOOKING_EXTRA : selected_at_price
 ```
-
-`BookingHall` stores the final price at the time of booking. As a result, later changes to hall or service prices do not alter historical bookings or reports.
 
 ## Price calculation
 
