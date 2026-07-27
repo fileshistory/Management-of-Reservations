@@ -11,6 +11,8 @@ public class BookingHall
 
     public decimal TotalPrice { get; set; }
     
+    public Guid UserId { get; set; }
+    
     public Guid HallId { get; set; }
     public Hall? Hall { get; set; }
 

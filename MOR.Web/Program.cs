@@ -46,6 +46,8 @@ builder.Services.AddAuthentication(options =>
     });
 
 builder.Services.AddScoped<IHallService, HallService>();
+builder.Services.AddScoped<IPricingService, PricingService>();
+builder.Services.AddScoped<IBookingService, BookingService>();
 
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<IdentityService>();
