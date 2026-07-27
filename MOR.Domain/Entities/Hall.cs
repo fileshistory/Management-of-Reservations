@@ -38,5 +38,17 @@ public class Hall
             HallsExtrasPrices.Remove(extra);
         }
     }
+    
+    public void Update(string? name, int? capacity, decimal? hourPrice)
+    {
+        if (name is not null)
+            Name = name;
+
+        if (capacity.HasValue)
+            Capacity = capacity.Value;
+
+        if (hourPrice.HasValue)
+            HourPrice = hourPrice.Value;
+    }
 }
 

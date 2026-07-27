@@ -15,11 +15,16 @@ public class HallService : IHallService
 {
     private readonly IApplicationDbContext dbContext;
     private readonly IEnumerable<IHallFilter> hallFilters;
+    private readonly IHallExtraSynchronizer hallExtraSynchronizer;
 
-    public HallService(IApplicationDbContext dbContext, IEnumerable<IHallFilter> hallFilters)
+    public HallService(
+        IApplicationDbContext dbContext,
+        IEnumerable<IHallFilter> hallFilters,
+        IHallExtraSynchronizer hallExtraSynchronizer)
     {
         this.dbContext = dbContext;
         this.hallFilters = hallFilters;
+        this.hallExtraSynchronizer = hallExtraSynchronizer;
     }
 
     public async Task<Guid> CreateHallAsync(CreateHallCommand command)
@@ -33,22 +38,7 @@ public class HallService : IHallService
         
         dbContext.Halls.Add(hall);
         
-        var extrasIds = command.Extras.Select(s => s.Id);
-        
-        var extras = await dbContext.Extras.Where(s => extrasIds.Contains(s.Id)).ToListAsync();
-        
-        foreach (var extraRequest in command.Extras)
-        {
-            var extra = extras.FirstOrDefault(s => s.Id == extraRequest.Id);
-
-            if (extra == null)
-            {
-                throw new BadRequestException($"Service with id {extraRequest.Id} was not found");
-            }
-            
-            hall.SetExtraPrice(extra.Id, extraRequest.Price);
-        }
-
+        await hallExtraSynchronizer.SynchronizeAsync(hall, command.Extras);
         await dbContext.SaveChangesAsync();
         
         return hall.Id;
@@ -60,67 +50,16 @@ public class HallService : IHallService
 
         if (hall == null)
         {
-            throw new BadRequestException($"Hall with id {command.Id} was not found");
-        }
-
-        if (command.Name != null)
-        {
-            hall.Name = command.Name;
-        }
-
-        if (command.Capacity != null)
-        {
-            hall.Capacity = (int)command.Capacity;
+            throw new ResourceNotFoundException($"Hall with id {command.Id} was not found");
         }
         
-        if (command.HourPrice != null)
-        {
-            hall.HourPrice = (decimal)command.HourPrice;
-        }
+        hall.Update(command.Name, command.Capacity, command.HourPrice);
 
         if (command.Extras != null)
         {
-            var requestedExtraIds = command.Extras.Select(x => x.Id).ToHashSet();
-            
-            var existingExtraIds = await dbContext.Extras
-                .Where(x => requestedExtraIds.Contains(x.Id))
-                .Select(x => x.Id)
-                .ToListAsync();
-
-            var missingExtraIds = requestedExtraIds.Except(existingExtraIds).ToList();
-            
-            if (missingExtraIds.Count > 0)
-            {
-                throw new BadRequestException($"Services were not found: {string.Join(", ", missingExtraIds)}");
-            }
-
-            var currentExtraPrices = await dbContext.HallExtraPrices
-                .Where(x => x.HallId == hall.Id)
-                .ToListAsync();
-
-            dbContext.HallExtraPrices.RemoveRange(
-                currentExtraPrices.Where(x => !requestedExtraIds.Contains(x.ExtraId)));
-
-            var pricesByExtraId = currentExtraPrices.ToDictionary(x => x.ExtraId);
-            
-            foreach (var extra in command.Extras)
-            {
-                if (pricesByExtraId.TryGetValue(extra.Id, out var currentExtraPrice))
-                {
-                    currentExtraPrice.Price = extra.Price;
-                    continue;
-                }
-
-                dbContext.HallExtraPrices.Add(new HallExtraPrice
-                {
-                    HallId = hall.Id,
-                    ExtraId = extra.Id,
-                    Price = extra.Price,
-                });
-            }
+            await hallExtraSynchronizer.SynchronizeAsync(hall, command.Extras);
         }
         
-        dbContext.Halls.Update(hall);
         await dbContext.SaveChangesAsync();
     }
 
@@ -130,7 +69,7 @@ public class HallService : IHallService
 
         if (hall == null)
         {
-            throw new BadRequestException($"Hall with id {id} was not found");
+            throw new ResourceNotFoundException($"Hall with id {id} was not found");
         }
 
         dbContext.Halls.Remove(hall);
