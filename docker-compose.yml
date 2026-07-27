@@ -1,0 +1,14 @@
+services:
+  seq:
+    image: datalust/seq:latest
+    container_name: seq
+    ports:
+      - "5341:80"
+    environment:
+      ACCEPT_EULA: Y
+      SEQ_FIRSTRUN_ADMINPASSWORD: "Qwerty-1"
+    volumes:
+      - seq_data:/data
+
+volumes:
+  seq_data:

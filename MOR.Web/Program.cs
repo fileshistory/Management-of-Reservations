@@ -8,11 +8,19 @@ using MOR.Infrastructure;
 using MOR.Infrastructure.Identity.Models;
 using MOR.Web.Filters;
 using MOR.Web.Middlewares;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication(builder.Configuration);
+
+builder.Services.AddLogging();
+
+builder.Host.UseSerilog((context, configuration) =>
+{
+    configuration.ReadFrom.Configuration(context.Configuration);
+});
 
 // Add services to the container.
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
@@ -84,6 +92,9 @@ app.UseMiddleware<ErrorsHandlerMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseSerilogRequestLogging();
+
 app.MapControllers();
 
 app.Run();
