@@ -1,5 +1,6 @@
 using System.Text;
 using FluentValidation;
+using Mapster;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -14,10 +15,13 @@ using MOR.Infrastructure;
 using MOR.Infrastructure.Data;
 using MOR.Infrastructure.Identity;
 using MOR.Infrastructure.Identity.Models;
+using MOR.Infrastructure.Mapping;
 using MOR.Web.Filters;
 using MOR.Web.Middlewares;
 
 var builder = WebApplication.CreateBuilder(args);
+
+TypeAdapterConfig.GlobalSettings.Scan(typeof(HallMappingConfig).Assembly);
 
 // Add services to the container.
 builder.Services.AddDbContext<IApplicationDbContext, ApplicationDbContext>(options =>

@@ -1,3 +1,4 @@
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MOR.Application.Interfaces;
 using MOR.Application.Interfaces.Data;
@@ -62,10 +63,6 @@ public class ExtraService : IExtraService
 
     public async Task<ICollection<ExtraDto>> GetExtrasAsync()
     {
-        return await dbContext.Extras.Select(extra => new ExtraDto
-        {
-            Id = extra.Id,
-            Name = extra.Name,
-        }).ToListAsync();
+        return await dbContext.Extras.ProjectToType<ExtraDto>().ToListAsync();
     }
 }

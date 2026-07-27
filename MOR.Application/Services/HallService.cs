@@ -1,4 +1,4 @@
-using System.Linq.Expressions;
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MOR.Application.Filters.Halls.Interfaces;
 using MOR.Application.Interfaces;
@@ -29,12 +29,7 @@ public class HallService : IHallService
 
     public async Task<Guid> CreateHallAsync(CreateHallCommand command)
     {
-        var hall = new Hall
-        {
-            Name = command.Name,
-            HourPrice = command.HourPrice,
-            Capacity = command.Capacity,
-        };
+        var hall = command.Adapt<Hall>();
         
         dbContext.Halls.Add(hall);
         
@@ -82,7 +77,7 @@ public class HallService : IHallService
             .Halls
             .AsNoTracking()
             .Where(h => h.Id == id)
-            .Select(mapHallToHallDto)
+            .ProjectToType<HallDto>()
             .FirstOrDefaultAsync();
     }
     
@@ -95,7 +90,7 @@ public class HallService : IHallService
             filter.Apply(ref halls, query);
         }
         
-        return await halls.Select(mapHallToHallDto).ToListAsync();
+        return await halls.ProjectToType<HallDto>().ToListAsync();
     }
 
     public async Task<IEnumerable<ExtraPriceDto>> GetHallExtrasAsync(Guid hallId)
@@ -103,27 +98,7 @@ public class HallService : IHallService
         return await dbContext
             .HallExtraPrices.Where(s => s.HallId == hallId)
             .Include(s => s.Extra)
-            .Select(hsp => new ExtraPriceDto
-            {
-                Id = hsp.Extra.Id,
-                Name = hsp.Extra.Name,
-                Price = hsp.Price,
-            })
+            .ProjectToType<ExtraPriceDto>()
             .ToListAsync();
     }
-
-    private readonly Expression<Func<Hall, HallDto>> mapHallToHallDto = hall =>
-        new HallDto
-        {
-            Id = hall.Id,
-            Name = hall.Name,
-            Capacity = hall.Capacity,
-            HourPrice = hall.HourPrice,
-            Extras = hall.HallsExtrasPrices.Select(hallExtraPrice => new ExtraPriceDto
-            {
-                Id = hallExtraPrice.Extra.Id,
-                Name = hallExtraPrice.Extra.Name,
-                Price = hallExtraPrice.Price,
-            })
-        };
 }

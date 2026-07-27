@@ -1,3 +1,4 @@
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MOR.Application.Interfaces;
 using MOR.Application.Interfaces.Data;
@@ -65,22 +66,8 @@ public class BookingService : IBookingService
             
             dbContext.BookingExtras.Add(bookingService);
         }
-
-        var hallDto = new HallDto
-        {
-            Id = hall.Id,
-            Name = hall.Name,
-            Capacity = hall.Capacity,
-            HourPrice = hall.HourPrice,
-            Extras = hall.HallsExtrasPrices.Select(hsp => new ExtraPriceDto
-            {
-                Id = hsp.Extra.Id,
-                Name = hsp.Extra.Name,
-                Price = hsp.Price,
-            }),
-        };
         
-        decimal totalPrice = await pricingService.CalculatePriceAsync(hallDto, command);
+        decimal totalPrice = await pricingService.CalculatePriceAsync(hall.Adapt<HallDto>(), command);
         booking.TotalPrice = totalPrice;
 
         await dbContext.SaveChangesAsync();
