@@ -16,6 +16,10 @@ public sealed class HallDateTimeRangeFilter : IHallFilter
         var start = request.StartTime.Value;
         var end = request.EndTime.Value;
 
-        query = query.Where(hall => !hall.Bookings.Any(booking => booking.StartTime < end && booking.EndTime > start));
+        query = query.Where(hall => 
+            !hall.Bookings.Any(booking => 
+                booking.StartTime < end && booking.EndTime > start && booking.Date == request.Date
+            )
+        );
     }
 }
