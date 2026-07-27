@@ -7,6 +7,7 @@ using Microsoft.OpenApi;
 using MOR.Infrastructure.Data;
 using MOR.Infrastructure.Identity;
 using MOR.Infrastructure.Identity.Models;
+using MOR.Web.Middlewares;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -77,6 +78,9 @@ else
 }
 
 app.UseHttpsRedirection();
+
+app.UseMiddleware<ErrorsHandlerMiddleware>();
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
