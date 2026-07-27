@@ -23,16 +23,7 @@ public class BookingService : IBookingService
     
     public async Task<BookingResponse> CreateBookingAsync(Guid userId, CreateBookingCommand command)
     {
-        var hall = await dbContext
-            .Halls
-            .Include(h => h.HallsExtrasPrices)
-            .ThenInclude(hallExtraPrice => hallExtraPrice.Extra)
-            .FirstOrDefaultAsync(h => h.Id == command.HallId);
-
-        if (hall == null)
-        {
-            throw new ResourceNotFoundException("Hall not found");
-        }
+        var hall = await GetHallOrThrow(command);
         
         var booking = new BookingHall
         {
@@ -76,5 +67,32 @@ public class BookingService : IBookingService
         {
             TotalPrice = totalPrice
         };
+    }
+    
+    private async Task<Hall> GetHallOrThrow(CreateBookingCommand command)
+    {
+        bool canBook = dbContext.BookingHalls.Any(booking =>
+            booking.HallId == command.HallId &&
+            booking.StartTime < command.EndTime &&
+            booking.EndTime > command.StartTime
+        );
+        
+        if (!canBook)
+        {
+            throw new BadRequestException("Hall are not available");
+        }
+        
+        var hall = await dbContext
+            .Halls
+            .Include(h => h.HallsExtrasPrices)
+            .ThenInclude(hallExtraPrice => hallExtraPrice.Extra)
+            .FirstOrDefaultAsync(h => h.Id == command.HallId);
+        
+        if (hall == null)
+        {
+            throw new ResourceNotFoundException("Hall not found");
+        }
+        
+        return hall;
     }
 }
