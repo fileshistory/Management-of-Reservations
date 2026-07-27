@@ -8,6 +8,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MOR.Web", "MOR.Web\MOR.Web.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MOR.Application", "MOR.Application\MOR.Application.csproj", "{49908CF8-ABAA-478E-A907-B29443C445C2}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MOR.Tests", "MOR.Tests\MOR.Tests.csproj", "{4AA23517-A8DC-4AB5-B97D-E0D05948D7A6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +32,9 @@ Global
 		{49908CF8-ABAA-478E-A907-B29443C445C2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{49908CF8-ABAA-478E-A907-B29443C445C2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{49908CF8-ABAA-478E-A907-B29443C445C2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4AA23517-A8DC-4AB5-B97D-E0D05948D7A6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4AA23517-A8DC-4AB5-B97D-E0D05948D7A6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4AA23517-A8DC-4AB5-B97D-E0D05948D7A6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4AA23517-A8DC-4AB5-B97D-E0D05948D7A6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
