@@ -98,11 +98,19 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var context = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
-    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
+    var seed = new Seed(
+        scope.ServiceProvider.GetRequiredService<IApplicationDbContext>(),
+        scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>(),
+        scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>()
+    );
+    
+    await seed.SeedRolesAsync();
+    await seed.SeedSystemUsersAsync();
 
-    var seed = new Seed(context, roleManager);
-    await seed.SeedAsync();
+    if (app.Environment.IsDevelopment())
+    {
+        await seed.SeedTestDataAsync();
+    }
 }
 
 // Configure the HTTP request pipeline.
